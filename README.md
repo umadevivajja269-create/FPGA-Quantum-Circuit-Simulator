@@ -58,7 +58,7 @@ The Python GUI communicates with the FPGA through UART for circuit configuration
 
 ### Architecture Diagram
 
-![FPGA-Based Quantum Circuit Simulation Architecture](images/imagesarchitecture.jpg)
+![FPGA-Based Quantum Circuit Simulation Architecture](images/architecture.png)
 
 *Figure 1. Overall system architecture and FPGA implementation flow.*
 
