@@ -2,296 +2,481 @@
 
 **A Configurable, Application-Specific FPGA Architecture for Quantum Circuit Simulation**
 
-An FPGA-based hardware implementation of existing quantum circuit simulation operations using Verilog RTL on the Xilinx Basys 3 platform. The system integrates a Python reference model for functional verification and a UART-based graphical user interface (GUI) for circuit configuration and hardware interaction.
+An FPGA-based hardware accelerator for executing quantum circuit simulation operations using Verilog RTL on the Xilinx Basys 3 development board. The project implements selected quantum gates through a configurable hardware architecture, with a Python reference model for functional verification and a UART-based graphical user interface for circuit configuration and hardware interaction.
 
 ---
 
-## Overview
+## 1. Project Overview
 
-Quantum circuit simulation involves representing quantum states using state vectors and applying quantum gate transformations to determine the resulting state of a circuit. These operations require repeated numerical computations, particularly as the number of qubits and gate operations increases.
+Quantum circuit simulation involves representing the state of a quantum system and applying quantum gate operations to determine how that state evolves.
 
-This project investigates the hardware implementation of existing quantum circuit simulation operations using dedicated, application-specific FPGA hardware.
+Software-based simulators typically perform these operations using processor-based computation. This project explores an alternative approach by mapping selected quantum circuit simulation operations into a dedicated FPGA-based hardware architecture.
 
-Rather than developing a new quantum algorithm, the work focuses on translating established quantum state transformations into a configurable RTL architecture. The design uses fixed-point arithmetic to process quantum state amplitudes and calculate the corresponding state probabilities.
+The design uses Verilog RTL to implement quantum-state processing and supported gate operations. A Python reference model provides expected simulation results, while a UART-based graphical user interface enables users to configure circuits, communicate with the FPGA, and observe the computed outputs.
 
-A Python reference model provides a software-based verification platform, while a UART interface enables communication between the FPGA and a PC-based graphical user interface.
+The primary objective is to demonstrate the hardware realization of existing quantum circuit simulation operations using a configurable FPGA architecture.
 
-## Problem Definition
+## 2. Problem Definition
 
-Conventional quantum circuit simulation is commonly performed through software running on classical computing platforms. The underlying operations involve repeated state-vector updates and complex-number arithmetic.
+Quantum circuit simulation requires repeated mathematical operations on quantum-state amplitudes as different quantum gates are applied.
 
-This project explores an alternative hardware implementation by mapping existing computational operations onto dedicated FPGA logic.
+In conventional software-based simulation, these operations are executed through processor instructions and software-managed data structures.
 
-The objective is to investigate the feasibility and engineering trade-offs of FPGA-based quantum circuit simulation in terms of:
+This project investigates how selected quantum simulation operations can be mapped into dedicated digital hardware using Verilog RTL.
 
-- Hardware architecture and RTL design.
-- Numerical representation and accuracy.
-- Execution latency and computational performance.
-- FPGA resource utilization.
-- Functional consistency with the Python reference model.
+The proposed architecture focuses on:
 
-## Technical Contributions
+- Representing quantum states using state-vector amplitudes.
+- Executing supported quantum gate operations in hardware.
+- Updating quantum-state amplitudes after each operation.
+- Calculating measurement probabilities.
+- Verifying hardware functionality against a Python reference model.
+- Evaluating FPGA implementation characteristics, including execution cycles and resource utilization.
 
-The central contribution is the design and implementation of a configurable, application-specific FPGA architecture for quantum circuit simulation.
+## 3. Project Objectives
 
-The work concentrates on the following engineering aspects:
+- Design a configurable FPGA architecture for quantum circuit simulation.
+- Implement selected quantum gate operations using Verilog RTL.
+- Support quantum systems containing 1 to 4 qubits.
+- Represent quantum-state amplitudes using signed fixed-point arithmetic.
+- Develop a Python reference model for functional verification.
+- Establish UART communication between the FPGA and Python GUI.
+- Display computed amplitudes and probabilities.
+- Evaluate hardware execution cycles and FPGA resource utilization.
 
-- **Hardware Architecture:** Design of dedicated RTL modules for quantum state initialization, gate execution, state updates, and probability calculation.
-- **Hardware Mapping:** Translation of existing quantum gate operations into FPGA-compatible digital logic.
-- **Numerical Implementation:** Application of signed fixed-point Q2.14 arithmetic for quantum state representation and computation.
-- **Hardware–Software Integration:** Integration of FPGA hardware with a Python reference model and UART-based GUI.
-- **Verification and Evaluation:** Functional comparison against the Python reference model and evaluation of FPGA execution latency and resource utilization.
+## 4. Technical Contributions
 
-The research focuses on hardware implementation and architecture evaluation, rather than proposing new quantum algorithms or quantum computing principles.
+The major technical contributions of this project include:
 
-## System Architecture
+1. **Configurable Quantum-State Processing:** A hardware architecture designed to process state-vector representations for different supported qubit configurations.
 
-The system is organized into three interconnected components.
+2. **RTL-Based Gate Implementation:** Hardware realization of selected quantum operations, including Hadamard, Pauli-X, Phase, S†, and CNOT gates.
 
-### 1. FPGA Processing Architecture
+3. **Fixed-Point Numerical Representation:** Use of signed Q2.14 fixed-point representation for quantum-state amplitude calculations.
 
-Implements configurable quantum circuit operations using Verilog RTL. It handles state initialization, instruction processing, quantum gate execution, state updates, and probability calculations.
+4. **Reference-Model-Based Verification:** Comparison of FPGA simulation results with an independently developed Python reference model.
 
-### 2. Python Reference Model
+5. **UART-Based Hardware Interaction:** Communication between the FPGA and a Python GUI for circuit configuration and result retrieval.
 
-Provides a software implementation of the supported quantum circuit operations. Its outputs are used as reference values for verifying FPGA computations.
+6. **Implementation Evaluation:** Analysis of FPGA resource utilization and execution-cycle measurements.
 
-### 3. Hardware–Software Integration and Verification
+## 5. System Architecture
 
-The hardware design is developed and evaluated using the Xilinx Vivado environment. A Python GUI communicates with the FPGA through UART for circuit configuration, execution control, and result retrieval.
+The system consists of three major components:
+
+- **Python GUI and Reference Model:** Provides circuit configuration, expected-result generation, and result visualization.
+- **FPGA Hardware Architecture:** Processes quantum-state information and executes the supported gate operations.
+- **UART Communication Interface:** Transfers circuit configuration and computed results between the Python application and FPGA.
 
 ### Architecture Diagram
 
 ![FPGA-Based Quantum Circuit Simulation Architecture](image/architecture.png)
 
-*Figure 1. Overall system architecture and FPGA implementation flow.*
+### Overall Processing Flow
 
----
+1. The user selects the number of qubits and configures the quantum circuit through the Python GUI.
+2. The circuit configuration and gate instructions are transferred to the FPGA through UART.
+3. The FPGA receives and decodes the configuration data.
+4. The initial quantum state is represented using a state vector.
+5. The selected quantum gate operations are executed by the RTL processing architecture.
+6. The updated quantum-state amplitudes are stored and processed.
+7. Measurement probabilities are calculated from the resulting amplitudes.
+8. The computed results are transmitted back to the Python GUI.
+9. The Python reference model provides expected results for functional comparison.
 
-## Hardware Architecture
+## 6. Quantum Circuit Processing: What Does the FPGA Actually Compute?
 
-The RTL design is divided into functional hardware modules, each responsible for a specific processing operation.
+The main computation performed by the FPGA is the transformation of a quantum-state vector when quantum gate operations are applied.
 
-| Module | Responsibility |
-|---|---|
-| Input Interface | Receives circuit configuration and input parameters |
-| Circuit Controller | Coordinates circuit execution and control sequencing |
-| Instruction Memory | Stores quantum gate instructions |
-| Initial State Generator | Initializes the quantum state |
-| State Memory | Stores quantum state amplitudes |
-| Gate Processing Unit | Performs quantum gate transformations |
-| State Update Logic | Updates the state vector after gate execution |
-| Probability Calculation Unit | Calculates output-state probabilities |
-| Output Interface | Provides computation results |
+A quantum state is represented using complex-valued probability amplitudes.
 
-This modular architecture supports functional separation, verification, and future design extensions.
+For a system containing N qubits, the state vector contains 2^N complex amplitudes.
 
-## Supported Quantum Operations
+For example:
 
-The architecture supports the following quantum gate operations.
+- 1 qubit requires 2 complex amplitudes.
+- 2 qubits require 4 complex amplitudes.
+- 3 qubits require 8 complex amplitudes.
+- 4 qubits require 16 complex amplitudes.
 
-| Gate | Operation | Description |
+Each gate operation transforms the current state vector into an updated state vector.
+
+### Actual Hardware Processing Sequence
+
+**Step 1 – Circuit Configuration**
+
+The user specifies the number of qubits, initial state, and gate sequence using the Python GUI.
+
+**Step 2 – UART Data Reception**
+
+The FPGA receives the configuration and gate instructions through its UART communication interface.
+
+**Step 3 – State Initialization**
+
+The FPGA initializes the state-vector representation according to the selected initial quantum state.
+
+**Step 4 – Quantum Gate Execution**
+
+The RTL architecture identifies the selected gate operation and performs the corresponding amplitude transformation.
+
+**Step 5 – State Update**
+
+The resulting real and imaginary amplitude components are updated in the hardware state representation.
+
+**Step 6 – Probability Calculation**
+
+The FPGA calculates the probability associated with each computational basis state.
+
+Probability = (Real Amplitude × Real Amplitude) + (Imaginary Amplitude × Imaginary Amplitude)
+
+**Step 7 – Result Transmission**
+
+The resulting amplitudes and probabilities are transferred to the Python GUI through UART.
+
+### Example 1: Single-Qubit Hadamard Gate
+
+**Objective:** Demonstrate how the FPGA transforms a single-qubit state using a Hadamard gate.
+
+**Input Configuration**
+
+- Number of qubits: 1
+- Initial state: |0⟩
+- Gate operation: Hadamard (H)
+
+**Initial State**
+
+The initial state vector is:
+
+`[1, 0]`
+
+This represents the quantum state |0⟩.
+
+**Hadamard Gate Operation**
+
+The Hadamard gate transforms the input state using the following matrix:
+
+`H = (1/sqrt(2)) × [[1, 1], [1, -1]]`
+
+The FPGA applies this transformation to the input state vector.
+
+**Expected Output**
+
+`[0.7071, 0.7071]`
+
+The resulting quantum state is:
+
+`(|0⟩ + |1⟩) / sqrt(2)`
+
+**Expected Measurement Probabilities**
+
+| Basis State | Probability |
+|---|---:|
+| |0⟩ | 0.5 |
+| |1⟩ | 0.5 |
+
+**Hardware Computation**
+
+The FPGA performs the Hadamard transformation using the implemented RTL arithmetic datapath and updates the state-vector amplitudes.
+
+This example demonstrates how a gate operation changes the quantum-state representation.
+
+### Example 2: Two-Qubit Circuit Using Hadamard (H) and Pauli-X (X) Gates
+
+**Objective:** Demonstrate how the FPGA processes a two-qubit quantum state by applying Hadamard and Pauli-X gate operations sequentially.
+
+**Input Configuration**
+
+- Number of qubits: 2
+- Initial state: |00⟩
+- First operation: Hadamard (H) on Qubit 0
+- Second operation: Pauli-X (X) on Qubit 1
+
+**Initial State Vector**
+
+Using the basis ordering |00⟩, |01⟩, |10⟩, |11⟩:
+
+`[1, 0, 0, 0]`
+
+**Operation 1 – Hadamard Gate on Qubit 0**
+
+The Hadamard gate creates a superposition by transforming the state of the selected qubit.
+
+After applying H to Qubit 0, the expected state becomes:
+
+`(|00⟩ + |10⟩) / sqrt(2)`
+
+State vector:
+
+`[0.7071, 0, 0.7071, 0]`
+
+**Operation 2 – Pauli-X Gate on Qubit 1**
+
+The Pauli-X gate flips the selected qubit:
+
+- Qubit value 0 changes to 1.
+- Qubit value 1 changes to 0.
+
+After applying X to Qubit 1, the expected final state becomes:
+
+`(|01⟩ + |11⟩) / sqrt(2)`
+
+Final state vector:
+
+`[0, 0.7071, 0, 0.7071]`
+
+**Expected Measurement Probabilities**
+
+| Basis State | Probability |
+|---|---:|
+| |00⟩ | 0 |
+| |01⟩ | 0.5 |
+| |10⟩ | 0 |
+| |11⟩ | 0.5 |
+
+**Hardware Computation**
+
+The FPGA performs the following operations:
+
+1. Initializes the two-qubit state vector.
+2. Identifies the Hadamard gate instruction and applies the transformation to Qubit 0.
+3. Updates the corresponding state-vector amplitudes.
+4. Identifies the Pauli-X gate instruction and flips Qubit 1.
+5. Updates the final state-vector representation.
+6. Calculates the measurement probabilities.
+7. Transfers the resulting amplitudes and probabilities to the Python GUI through UART.
+
+This example demonstrates sequential execution of two different quantum gate operations on a two-qubit state using the FPGA architecture.
+
+*Note: The examples describe expected mathematical behavior. Confirm the RTL's qubit-index convention, supported gate configurations, and fixed-point results before presenting them as verified hardware test cases.*
+
+## 7. Hardware Architecture
+
+The FPGA hardware architecture is designed to process quantum-state information and execute the supported gate operations.
+
+The main hardware functions include:
+
+- **Configuration Reception:** Receives circuit configuration and gate instructions.
+- **Control and Sequencing:** Coordinates the execution of the configured operations.
+- **State Initialization:** Establishes the initial state-vector values.
+- **Quantum Gate Processing:** Performs the selected gate transformations.
+- **Amplitude Storage:** Maintains the updated quantum-state amplitude representation.
+- **Probability Calculation:** Computes the probabilities from the resulting complex amplitudes.
+- **UART Communication:** Transfers the computed results to the external Python application.
+
+The architecture is designed to support configurable quantum-state processing for up to four qubits.
+
+## 8. Supported Quantum Operations
+
+The proposed architecture includes the following quantum gate operations:
+
+| Gate | Name | Function |
 |---|---|---|
-| H | Hadamard | Performs a superposition transformation |
-| X | Pauli-X | Performs a bit-flip transformation |
+| H | Hadamard | Creates superposition by transforming quantum-state amplitudes |
+| X | Pauli-X | Flips the computational basis state |
 | S | Phase | Applies a phase transformation |
-| SDG | Inverse Phase | Applies the inverse phase transformation |
-| CNOT | Controlled-NOT | Performs a conditional bit-flip operation |
+| SDG | S-Dagger | Applies the inverse S-phase transformation |
+| CNOT | Controlled-NOT | Flips the target qubit when the control qubit is 1 |
 
-The supported operations are implemented using Verilog RTL to perform transformations on the quantum state vector.
+These operations are used to demonstrate the hardware execution of selected quantum circuit simulation functions.
 
-## Hardware and Software Environment
+## 9. Numerical Representation
+
+Quantum-state amplitudes are complex numbers containing real and imaginary components.
+
+The project uses signed fixed-point Q2.14 representation for numerical processing.
+
+Fixed-point arithmetic provides a hardware-oriented representation for performing arithmetic operations without requiring floating-point processing.
+
+The representation is used for:
+
+- Storing real amplitude components.
+- Storing imaginary amplitude components.
+- Performing supported gate transformations.
+- Updating state-vector values.
+- Calculating measurement probabilities.
+
+The fixed-point representation introduces finite numerical precision. Therefore, small differences may occur between Python floating-point reference results and FPGA fixed-point results.
+
+## 10. Hardware and Software Environment
 
 ### Hardware Platform
 
 | Parameter | Specification |
 |---|---|
-| Development Board | Digilent Basys 3 |
+| FPGA Development Board | Digilent Basys 3 |
 | FPGA Device | Xilinx Artix-7 XC7A35T |
-| Clock Frequency | 100 MHz |
+| System Clock | 100 MHz |
+| Hardware Description Language | Verilog RTL |
 | Communication Interface | UART |
-| Supported Qubits | 1–4 |
 
-### Development Tools
+### Software Environment
 
 | Tool | Purpose |
 |---|---|
-| Verilog HDL | Hardware description and RTL design |
-| Xilinx Vivado 2023.2 | RTL simulation, synthesis, and implementation |
+| Xilinx Vivado 2023.2 | RTL design, simulation, synthesis, and implementation |
 | Python | Reference model and GUI development |
-| UART Serial Interface | PC-to-FPGA communication |
+| UART Interface | FPGA-to-PC communication |
+| Verilog Testbench | Functional verification |
 
-### Numerical Representation
+## 11. Hardware Interaction
 
-The design uses signed fixed-point Q2.14 representation for quantum state amplitude processing.
+The project provides a Python-based graphical interface for interacting with the FPGA.
 
-Fixed-point arithmetic provides a hardware-oriented approach to numerical computation by representing values with a defined fractional precision.
+The GUI supports:
 
-The representation introduces quantization and rounding effects, which must be considered during functional verification and numerical comparison.
+- Selecting the number of qubits.
+- Configuring the initial quantum state.
+- Selecting supported quantum gate operations.
+- Sending circuit configuration to the FPGA.
+- Receiving computed hardware results.
+- Displaying real and imaginary amplitudes.
+- Displaying measurement probabilities.
+- Comparing FPGA outputs with Python reference results.
 
-## Hardware Interaction
+The UART interface provides the communication link between the Python application and the FPGA board.
 
-The implementation provides two methods of interacting with the FPGA hardware.
+The Basys 3 board also provides physical switches, buttons, and LEDs for manual hardware interaction where supported by the implemented RTL design.
 
-### Manual FPGA Interface
+## 12. Verification and Performance Evaluation
 
-- Circuit configuration through Basys 3 switches and buttons.
-- Hardware execution of configured quantum operations.
-- Result indication through onboard LEDs.
+Functional verification is performed using a Python reference model.
 
-### UART-Based Graphical User Interface
+The reference model calculates the expected quantum-state transformations using software-based numerical operations.
 
-- Circuit configuration through a Python graphical interface.
-- Serial communication between the PC and FPGA.
-- Transmission of circuit configuration and execution commands.
-- Execution of quantum circuit operations on the FPGA.
-- Retrieval and display of computation results.
+The FPGA simulation or hardware results can then be compared against the reference outputs.
 
-Both interfaces interact with the underlying quantum circuit processing architecture.
+### Verification Parameters
 
-## Verification and Performance Evaluation
+- Initial quantum-state representation.
+- Selected gate operation.
+- Real amplitude values.
+- Imaginary amplitude values.
+- Measurement probabilities.
+- Final state-vector representation.
 
-Functional verification is performed by comparing FPGA-generated results with the corresponding Python reference model outputs.
-
-The evaluation considers the following parameters.
-
-| Evaluation Parameter | Purpose |
-|---|---|
-| Functional Correctness | Verify the correct execution of quantum gate operations |
-| Numerical Accuracy | Assess fixed-point computation accuracy |
-| Reference Comparison | Compare FPGA and Python reference outputs |
-| Execution Latency | Measure hardware execution cycles |
-| Resource Utilization | Evaluate FPGA logic and memory usage |
-| Timing Analysis | Examine the implemented design against timing requirements |
-
-Performance results should be reported using actual Vivado implementation reports and measured hardware execution data.
-
-## Results and Comparison
-
-This section presents the comparison between the FPGA hardware implementation and the Python reference model. The comparison evaluates functional consistency and numerical accuracy.
-
-### FPGA and Python Reference Model Comparison Table
-
-The following table presents the comparison of quantum state outputs obtained from the FPGA implementation and Python reference model.
-
-![FPGA and Python Reference Model Comparison Table](conclusion/comparison_table.png)
-
-*Figure 2. Comparison of FPGA hardware outputs and Python reference model results.*
-
-### Graphical Comparison
-
-The following graph provides a visual comparison of the corresponding results generated by the FPGA implementation and Python reference model.
-
-![FPGA and Python Reference Model Graphical Comparison](conclusion/comparison_graph.png)
-
-*Figure 3. Graphical comparison of FPGA and Python reference model outputs.*
-
-## Performance Metrics and Speedup Analysis
-
-The computational performance of the FPGA architecture can be evaluated by comparing its execution time with that of the Python reference model.
-
-### 1. FPGA Execution Time
-
-The FPGA execution time is determined using the number of clock cycles required for computation and the operating clock frequency.
-
-**FPGA Execution Time = Number of Clock Cycles / Clock Frequency**
-
-Where:
-
-- FPGA Execution Time = Hardware computation time in seconds.
-- Number of Clock Cycles = Total clock cycles required for computation.
-- Clock Frequency = Operating frequency of the FPGA.
-
-For the Basys 3 platform:
-
-**Clock Frequency = 100 MHz = 100,000,000 Hz**
-
-### 2. Speedup Calculation
-
-Speedup represents the ratio of Python execution time to FPGA execution time.
-
-**Speedup = Python Execution Time / FPGA Execution Time**
-
-Where:
-
-- Python Execution Time = Time taken by the Python reference model.
-- FPGA Execution Time = Time taken by FPGA hardware for computation.
-
-### 3. Execution Time Reduction
-
-The percentage reduction in execution time is calculated as follows:
-
-**Time Reduction (%) = [(Python Execution Time − FPGA Execution Time) / Python Execution Time] × 100**
-
-### 4. Performance Evaluation Parameters
+### Performance Evaluation
 
 | Metric | Description |
 |---|---|
-| Python Execution Time | Time taken by the Python reference model |
-| FPGA Execution Cycles | Number of clock cycles required by FPGA hardware |
-| FPGA Execution Time | Hardware computation time calculated using clock cycles and clock frequency |
-| Speedup Ratio | Ratio of Python execution time to FPGA execution time |
-| Time Reduction | Percentage reduction in execution time |
+| Execution Cycles | Number of clock cycles required for the measured FPGA operation |
+| FPGA Execution Time | Time derived from measured clock cycles and clock frequency |
+| LUT Utilization | Number of Look-Up Tables used |
+| Flip-Flop Utilization | Number of FPGA registers used |
+| BRAM Utilization | Block RAM resources used, if applicable |
+| Functional Accuracy | Agreement between FPGA results and Python reference results |
 
-### 5. Measurement Considerations
+### Execution-Time Calculation
 
-A meaningful performance comparison requires equivalent quantum circuits and consistent measurement boundaries.
+FPGA Execution Time = Number of Clock Cycles / Clock Frequency
 
-- Measure FPGA computation time separately from UART communication time.
-- Measure Python computation time separately from GUI processing time.
-- Use repeated measurements to obtain reliable results.
-- Calculate speedup using experimentally measured execution times.
-- Report hardware resource utilization separately from execution-time measurements.
+For the 100 MHz system clock:
 
-**Note:** Actual speedup and execution-time reduction values should be reported only after experimental measurements. FPGA computation time should not include UART transfer or GUI processing overhead unless explicitly identified as end-to-end execution time.
+Clock Period = 1 / 100 MHz = 10 ns
 
-## FPGA Implementation Flow
+The measured execution-cycle count can therefore be used to calculate the corresponding execution time.
 
-The design follows the standard FPGA development process:
+## 13. Results and Comparison
 
-1. RTL Architecture and Module Design
-2. Functional RTL Simulation
-3. Logic Synthesis
-4. Technology Mapping
-5. Placement and Routing
-6. Static Timing Analysis
-7. Bitstream Generation
-8. FPGA Programming and Hardware Validation
+The project evaluates the FPGA implementation against the Python reference model in terms of functional behavior and execution characteristics.
 
-This workflow establishes the transition from RTL development to FPGA hardware implementation.
+The comparison focuses on:
 
-## Project Repository Structure
+- Quantum-state amplitude outputs.
+- Measurement probability outputs.
+- Functional agreement.
+- Execution time.
+- Hardware resource utilization.
 
-The repository is organized into the following directories.
+### Comparison Table
+
+![FPGA and Python Performance Comparison Table](conclusion/comparison_table.png)
+
+### Performance Comparison Graph
+
+![FPGA and Python Performance Comparison Graph](conclusion/comparison_graph.png)
+
+### Speedup Analysis
+
+Speedup = Python Execution Time / FPGA Execution Time
+
+Time Reduction (%) = [(Python Execution Time - FPGA Execution Time) / Python Execution Time] × 100
+
+The performance comparison should use measured execution times under clearly defined and equivalent test conditions. No speedup or performance advantage is assumed without experimental measurements.
+
+## 14. FPGA Implementation Flow
+
+The FPGA implementation follows a standard RTL development and implementation process.
+
+1. **RTL Design:** Develop Verilog modules for quantum-state processing and supported gate operations.
+2. **Testbench Development:** Create simulation testbenches to verify the RTL functionality.
+3. **Behavioral Simulation:** Validate the expected state transformations.
+4. **Synthesis:** Convert the RTL design into a hardware representation.
+5. **Implementation:** Perform FPGA placement and routing.
+6. **Bitstream Generation:** Generate the FPGA programming file.
+7. **Hardware Programming:** Configure the Basys 3 FPGA board.
+8. **Hardware Interaction:** Communicate with the FPGA through the Python GUI and UART interface.
+9. **Result Evaluation:** Compare the computed results and analyze implementation metrics.
+
+## 15. Project Repository Structure
+
+The repository is organized into the following directories:
 
 
 
-## Project Status
+## 16. Project Status
 
-The project covers RTL architecture development, Python reference modelling, functional verification, UART-based GUI integration, and Basys 3 FPGA implementation.
+The project focuses on the RTL design and FPGA implementation of selected quantum circuit simulation operations.
 
-The implemented architecture supports configurable quantum circuit execution and result retrieval through the available hardware interfaces.
+The architecture integrates:
 
-## Future Development
+- Configurable quantum-state processing.
+- Selected quantum gate operations.
+- Fixed-point numerical representation.
+- Python-based reference verification.
+- UART-based FPGA interaction.
+- FPGA implementation and performance evaluation.
 
-Potential extensions include:
+The supported functionality and evaluation results are documented according to the implemented design and available simulation or hardware measurements.
 
-- Additional quantum gate operations.
-- Improved numerical precision and fixed-point optimization.
-- Optimization of FPGA resource utilization.
-- Support for larger quantum circuit configurations.
-- Parallel processing of independent quantum operations.
-- Improved execution throughput.
-- Extended hardware benchmarking and performance analysis.
+## 17. Future Development
 
-## Conclusion
+Potential extensions to this architecture include:
 
-This work explores the application of reconfigurable FPGA technology to classical quantum circuit simulation.
+- Supporting additional quantum gate operations.
+- Increasing the supported number of qubits.
+- Optimizing the state-vector processing datapath.
+- Exploring parallel gate-processing architectures.
+- Improving fixed-point numerical precision.
+- Evaluating resource-efficient memory architectures.
+- Extending the verification environment.
+- Investigating hardware acceleration for larger quantum simulation workloads.
 
-By mapping existing quantum circuit simulation operations onto a configurable, application-specific hardware architecture, the project integrates modular RTL design, fixed-point numerical computation, software-based functional verification, and FPGA implementation.
+## 18. Conclusion
 
-The primary outcome is an engineering-oriented hardware implementation and evaluation of quantum circuit simulation functionality, rather than the development of a new quantum algorithm.
+This project demonstrates the design and implementation of a configurable FPGA-based architecture for quantum circuit simulation using Verilog RTL.
+
+By mapping selected quantum gate operations into dedicated digital hardware, the project explores an alternative to conventional software-based quantum-state processing.
+
+The integration of a Python reference model enables functional verification, while the UART-based graphical interface provides a practical method for configuring circuits and observing FPGA results.
+
+The project combines digital design, fixed-point arithmetic, quantum-state representation, RTL verification, FPGA implementation, and hardware-software communication into a unified application-specific hardware architecture.
+
+## 19. Technologies Used
+
+- Verilog RTL
+- Xilinx Vivado 2023.2
+- Digilent Basys 3 FPGA
+- Xilinx Artix-7 FPGA
+- Python
+- UART Communication
+- Fixed-Point Arithmetic
+- Quantum Circuit Simulation
+- FPGA Synthesis and Implementation
 
 ---
 
-**Technologies:** Verilog HDL · FPGA · Xilinx Vivado · Artix-7 · Python · UART · Fixed-Point Arithmetic · RTL Design · Quantum Circuit Simulation
+**Project:** FPGA-Based Accelerator for Quantum Circuit Simulation  
+**Platform:** Xilinx Basys 3 (Artix-7)  
+**Design Language:** Verilog RTL  
+**Verification:** Python Reference Model  
+**Interface:** UART-Based Python GUI
