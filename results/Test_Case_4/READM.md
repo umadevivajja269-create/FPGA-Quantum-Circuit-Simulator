@@ -1,4 +1,4 @@
-# Test Case 5 – Hadamard (H) Gate on Q0 and X Gate on Q1
+# Test Case 4 – Hadamard (H) Gate on Q0 and X Gate on Q1
 
 ## 1. Overview
 
