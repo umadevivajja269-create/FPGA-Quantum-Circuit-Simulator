@@ -222,7 +222,7 @@ Final state vector:
 
 The following diagram illustrates the practical workflow of quantum circuit operation, from molecular problem definition and state preparation to quantum circuit design, classical simulation, and energy estimation.
 
-![Practical Process of Quantum Circuit Operation](practical_example/quantum_circuit_process.png)
+![Practical Process of Quantum Circuit Operation](./practical_example/quantum_circuit_process.png)
 
 **Figure: Practical Process of Quantum Circuit Operation**
 
