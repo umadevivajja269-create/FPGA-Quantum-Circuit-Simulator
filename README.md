@@ -217,14 +217,14 @@ Final state vector:
 **What the FPGA computes:** The hardware first transforms the state vector using the Hadamard operation and then applies the Pauli-X transformation. The final amplitudes are used to calculate the measurement probabilities.
 
 *Both examples describe expected mathematical behavior. Confirm the qubit-index convention, gate implementation, and fixed-point output values against the RTL before reporting them as verified hardware results.*
+
 ### Practical Process of Quantum Circuit Operation
 
-The following diagram illustrates a conceptual workflow of quantum circuit operation, from molecular problem definition and state preparation to quantum circuit design, classical simulation, and energy estimation.
+The following diagram illustrates the practical workflow of quantum circuit operation, from molecular problem definition and state preparation to quantum circuit design, classical simulation, and energy estimation.
 
 ![Practical Process of Quantum Circuit Operation](practical_example/quantum_circuit_process.png)
 
 **Figure: Practical Process of Quantum Circuit Operation**
-
 
 ## 6. RTL Implementation and Numerical Representation
 
