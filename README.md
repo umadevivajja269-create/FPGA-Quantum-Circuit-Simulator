@@ -582,7 +582,7 @@ The demonstration collection includes:
 5. Quantum Circuit Test Case Demonstrations.
 6. Python GUI and UART Communication.
 
-**Project Demonstration Videos:** Add the Google Drive folder link here.
+**Project Demonstration Videos:** https://drive.google.com/drive/folders/12Nd8u-PiVg7SdEVIUfg1qxI_XmFUeZWW?usp=sharing.
 
 ## 16. Future Enhancements
 
